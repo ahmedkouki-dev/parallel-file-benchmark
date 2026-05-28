@@ -18,6 +18,8 @@
 #include "message_queue_mode.h"
 
 #include "thread_mode.h"
+
+#include "hybrid_mode.h"
  
 int main(int argc, char *argv[]) {
 
@@ -151,11 +153,31 @@ int main(int argc, char *argv[]) {
 
         printf("  Temps d'exécution    : %.3f ms\n", end_time - start_time);
  
+    } else if (strcmp(config.mode, "hybrid") == 0) {
+
+        printf("\nMode choisi: traitement hybride multiprocessus + multithreads\n");
+ 
+        start_time = get_time_ms();
+ 
+        if (run_hybrid_mode(config.input_file, config.process_count, config.thread_count, &stats) != 0) {
+
+            return 1;
+
+        }
+ 
+        end_time = get_time_ms();
+ 
+        printf("\nRésultat final calculé par le mode hybride:\n");
+
+        stats_print(&stats);
+
+        printf("  Temps d'exécution    : %.3f ms\n", end_time - start_time);
+ 
     } else {
 
         fprintf(stderr, "\nErreur: mode '%s' pas encore implémenté.\n", config.mode);
 
-        fprintf(stderr, "Modes disponibles maintenant: sequential, process, shm, mq, thread\n");
+        fprintf(stderr, "Modes disponibles maintenant: sequential, process, shm, mq, thread, hybrid\n");
 
         return 1;
 

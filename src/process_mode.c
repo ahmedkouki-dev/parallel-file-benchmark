@@ -31,12 +31,52 @@ int run_process_mode(const char *file_path, int process_count, FileStats *final_
  
     stats_init(final_stats);
  
+    long total_lines = count_total_lines(file_path);
+ 
+    if (total_lines < 0) {
+
+        free(pids);
+
+        free(pipes);
+
+        return -1;
+
+    }
+ 
+    if (total_lines == 0) {
+
+        printf("\nFichier vide.\n");
+
+        free(pids);
+
+        free(pipes);
+
+        return 0;
+
+    }
+ 
     printf("\nCréation de %d processus fils avec fork()\n", process_count);
 
     printf("Communication IPC utilisée: pipe()\n");
+
+    printf("Découpage du fichier: %ld lignes\n", total_lines);
+ 
+    long base_lines = total_lines / process_count;
+
+    long remaining_lines = total_lines % process_count;
+
+    long current_start = 1;
  
     for (int i = 0; i < process_count; i++) {
 
+        long lines_for_child = base_lines + (i < remaining_lines ? 1 : 0);
+
+        long start_line = current_start;
+
+        long end_line = current_start + lines_for_child - 1;
+
+        current_start = end_line + 1;
+ 
         if (pipe(pipes[i]) == -1) {
 
             perror("pipe");
@@ -69,9 +109,19 @@ int run_process_mode(const char *file_path, int process_count, FileStats *final_
  
             close(pipes[i][0]);
  
-            printf("Fils %d: PID=%d, PPID=%d\n", i + 1, getpid(), getppid());
+            printf("Fils %d: PID=%d, PPID=%d, lignes %ld-%ld\n",
+
+                   i + 1,
+
+                   getpid(),
+
+                   getppid(),
+
+                   start_line,
+
+                   end_line);
  
-            if (process_file_sequential(file_path, &local_stats) != 0) {
+            if (process_file_line_range(file_path, start_line, end_line, &local_stats) != 0) {
 
                 close(pipes[i][1]);
 
@@ -119,12 +169,8 @@ int run_process_mode(const char *file_path, int process_count, FileStats *final_
  
         if (bytes_read == sizeof(FileStats)) {
 
-            final_stats->lines += child_stats.lines;
+            stats_add(final_stats, &child_stats);
 
-            final_stats->words += child_stats.words;
-
-            final_stats->characters += child_stats.characters;
- 
             printf("Père: résultat reçu du fils %d via pipe\n", i + 1);
 
         } else {
@@ -163,18 +209,6 @@ int run_process_mode(const char *file_path, int process_count, FileStats *final_
 
     free(pipes);
  
-    /*
-
-     * Remarque:
-
-     * Pour l'instant, chaque fils traite tout le fichier.
-
-     * Donc le résultat final est multiplié par process_count.
-
-     * Dans l'étape suivante, on divisera le fichier en parties.
-
-     */
-
     return 0;
 
 }

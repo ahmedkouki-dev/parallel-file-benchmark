@@ -1,9 +1,15 @@
 
 #include <stdio.h>
 
-#include <unistd.h>
+#include <string.h>
 
+#include <unistd.h>
+ 
 #include "config.h"
+
+#include "file_processor.h"
+
+#include "benchmark.h"
  
 int main(int argc, char *argv[]) {
 
@@ -32,6 +38,40 @@ int main(int argc, char *argv[]) {
     printf("\nTest environnement Linux:\n");
 
     printf("PID du processus courant: %d\n", getpid());
+ 
+    FileStats stats;
+
+    double start_time;
+
+    double end_time;
+ 
+    if (strcmp(config.mode, "sequential") == 0) {
+
+        printf("\nMode choisi: traitement séquentiel\n");
+ 
+        start_time = get_time_ms();
+ 
+        if (process_file_sequential(config.input_file, &stats) != 0) {
+
+            return 1;
+
+        }
+ 
+        end_time = get_time_ms();
+ 
+        stats_print(&stats);
+
+        printf("  Temps d'exécution    : %.3f ms\n", end_time - start_time);
+
+    } else {
+
+        fprintf(stderr, "\nErreur: mode '%s' pas encore implémenté.\n", config.mode);
+
+        fprintf(stderr, "Mode disponible maintenant: sequential\n");
+
+        return 1;
+
+    }
  
     return 0;
 

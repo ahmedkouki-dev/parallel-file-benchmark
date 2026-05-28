@@ -2,7 +2,7 @@ CC=gcc
 CFLAGS=-Wall -Wextra -O2 -Iinclude
 LDFLAGS=-pthread -lrt
 
-SRC=src/main.c src/config.c
+SRC=src/main.c src/config.c src/file_processor.c src/benchmark.c
 TARGET=parallel_benchmark
 
 all: $(TARGET)

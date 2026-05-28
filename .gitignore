@@ -1,0 +1,39 @@
+
+# Compiled files
+
+*.o
+
+*.out
+
+*.exe
+ 
+# Binary output
+
+bin/
+
+build/
+ 
+# Temporary files
+
+*.tmp
+
+*.log
+ 
+# Benchmark temporary files
+
+results/*.tmp
+
+results/*.log
+ 
+# Large generated data files
+
+data/large_*.txt
+ 
+# Editor files
+
+.vscode/
+
+.idea/
+
+*.swp
+

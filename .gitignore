@@ -40,3 +40,7 @@ data/large_*.txt
 
 # Project executable
 parallel_benchmark
+
+# Large generated benchmark files
+data/large_test.txt
+data/large_*.txt

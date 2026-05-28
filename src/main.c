@@ -10,6 +10,8 @@
 #include "file_processor.h"
 
 #include "benchmark.h"
+
+#include "process_mode.h"
  
 int main(int argc, char *argv[]) {
 
@@ -62,12 +64,32 @@ int main(int argc, char *argv[]) {
         stats_print(&stats);
 
         printf("  Temps d'exécution    : %.3f ms\n", end_time - start_time);
+ 
+    } else if (strcmp(config.mode, "process") == 0) {
 
+        printf("\nMode choisi: traitement multiprocessus\n");
+ 
+        start_time = get_time_ms();
+ 
+        if (run_process_mode(config.input_file, config.process_count, &stats) != 0) {
+
+            return 1;
+
+        }
+ 
+        end_time = get_time_ms();
+ 
+        printf("\nRésultat final calculé par le processus père:\n");
+
+        stats_print(&stats);
+
+        printf("  Temps d'exécution    : %.3f ms\n", end_time - start_time);
+ 
     } else {
 
         fprintf(stderr, "\nErreur: mode '%s' pas encore implémenté.\n", config.mode);
 
-        fprintf(stderr, "Mode disponible maintenant: sequential\n");
+        fprintf(stderr, "Modes disponibles maintenant: sequential, process\n");
 
         return 1;
 

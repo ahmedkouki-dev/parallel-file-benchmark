@@ -1,23 +1,33 @@
 
 #include <stdio.h>
 
-#include <stdlib.h>
-
 #include <unistd.h>
+
+#include "config.h"
  
 int main(int argc, char *argv[]) {
 
+    Config config;
+ 
     printf("=== Parallel File Processing & Benchmarking ===\n");
 
     printf("Projet Systèmes d'Exploitation Avancé 1\n\n");
  
-    printf("Nombre d'arguments: %d\n", argc);
+    int parse_result = config_parse(&config, argc, argv);
  
-    for (int i = 0; i < argc; i++) {
+    if (parse_result == 1) {
 
-        printf("argv[%d] = %s\n", i, argv[i]);
+        return 0;
 
     }
+ 
+    if (parse_result == -1) {
+
+        return 1;
+
+    }
+ 
+    config_print(&config);
  
     printf("\nTest environnement Linux:\n");
 

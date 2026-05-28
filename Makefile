@@ -2,7 +2,7 @@ CC=gcc
 CFLAGS=-Wall -Wextra -O2 -Iinclude
 LDFLAGS=-pthread -lrt
 
-SRC=src/main.c
+SRC=src/main.c src/config.c
 TARGET=parallel_benchmark
 
 all: $(TARGET)
@@ -14,6 +14,6 @@ clean:
 	rm -f $(TARGET) *.o src/*.o
 
 run:
-	./$(TARGET)
+	./$(TARGET) -f data/test.txt -m sequential -p 1 -t 1
 
 .PHONY: all clean run

@@ -1,0 +1,4 @@
+Bonjour tout le monde
+Ceci est un fichier de test
+Projet systèmes d'exploitation avancé
+Processus threads pipes mémoire partagée semaphores

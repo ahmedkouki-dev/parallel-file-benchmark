@@ -14,10 +14,16 @@
 int run_process_mode(const char *file_path, int process_count, FileStats *final_stats) {
 
     pid_t *pids = malloc(sizeof(pid_t) * process_count);
+
+    int (*pipes)[2] = malloc(sizeof(int[2]) * process_count);
  
-    if (pids == NULL) {
+    if (pids == NULL || pipes == NULL) {
 
         perror("malloc");
+
+        free(pids);
+
+        free(pipes);
 
         return -1;
 
@@ -26,9 +32,23 @@ int run_process_mode(const char *file_path, int process_count, FileStats *final_
     stats_init(final_stats);
  
     printf("\nCréation de %d processus fils avec fork()\n", process_count);
+
+    printf("Communication IPC utilisée: pipe()\n");
  
     for (int i = 0; i < process_count; i++) {
 
+        if (pipe(pipes[i]) == -1) {
+
+            perror("pipe");
+
+            free(pids);
+
+            free(pipes);
+
+            return -1;
+
+        }
+ 
         pid_t pid = fork();
  
         if (pid < 0) {
@@ -36,6 +56,8 @@ int run_process_mode(const char *file_path, int process_count, FileStats *final_
             perror("fork");
 
             free(pids);
+
+            free(pipes);
 
             return -1;
 
@@ -45,9 +67,13 @@ int run_process_mode(const char *file_path, int process_count, FileStats *final_
 
             FileStats local_stats;
  
+            close(pipes[i][0]);
+ 
             printf("Fils %d: PID=%d, PPID=%d\n", i + 1, getpid(), getppid());
  
             if (process_file_sequential(file_path, &local_stats) != 0) {
+
+                close(pipes[i][1]);
 
                 exit(1);
 
@@ -63,11 +89,51 @@ int run_process_mode(const char *file_path, int process_count, FileStats *final_
 
                    local_stats.characters);
  
+            if (write(pipes[i][1], &local_stats, sizeof(FileStats)) == -1) {
+
+                perror("write pipe");
+
+                close(pipes[i][1]);
+
+                exit(1);
+
+            }
+ 
+            close(pipes[i][1]);
+
             exit(0);
 
         }
  
         pids[i] = pid;
+
+        close(pipes[i][1]);
+
+    }
+ 
+    for (int i = 0; i < process_count; i++) {
+
+        FileStats child_stats;
+
+        ssize_t bytes_read = read(pipes[i][0], &child_stats, sizeof(FileStats));
+ 
+        if (bytes_read == sizeof(FileStats)) {
+
+            final_stats->lines += child_stats.lines;
+
+            final_stats->words += child_stats.words;
+
+            final_stats->characters += child_stats.characters;
+ 
+            printf("Père: résultat reçu du fils %d via pipe\n", i + 1);
+
+        } else {
+
+            fprintf(stderr, "Père: erreur lecture pipe du fils %d\n", i + 1);
+
+        }
+ 
+        close(pipes[i][0]);
 
     }
  
@@ -94,18 +160,22 @@ int run_process_mode(const char *file_path, int process_count, FileStats *final_
     }
  
     free(pids);
+
+    free(pipes);
  
     /*
 
-     * Version pédagogique initiale:
+     * Remarque:
 
-     * Les fils affichent leurs résultats, mais le père ne les récupère pas encore.
+     * Pour l'instant, chaque fils traite tout le fichier.
 
-     * La récupération réelle sera faite dans l'étape suivante avec pipe/mémoire partagée.
+     * Donc le résultat final est multiplié par process_count.
+
+     * Dans l'étape suivante, on divisera le fichier en parties.
 
      */
 
-    return process_file_sequential(file_path, final_stats);
+    return 0;
 
 }
 

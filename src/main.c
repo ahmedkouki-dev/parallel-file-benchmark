@@ -12,6 +12,8 @@
 #include "benchmark.h"
 
 #include "process_mode.h"
+
+#include "shared_memory_mode.h"
  
 int main(int argc, char *argv[]) {
 
@@ -67,7 +69,7 @@ int main(int argc, char *argv[]) {
  
     } else if (strcmp(config.mode, "process") == 0) {
 
-        printf("\nMode choisi: traitement multiprocessus\n");
+        printf("\nMode choisi: traitement multiprocessus avec pipe\n");
  
         start_time = get_time_ms();
  
@@ -85,11 +87,31 @@ int main(int argc, char *argv[]) {
 
         printf("  Temps d'exécution    : %.3f ms\n", end_time - start_time);
  
+    } else if (strcmp(config.mode, "shm") == 0) {
+
+        printf("\nMode choisi: traitement multiprocessus avec mémoire partagée\n");
+ 
+        start_time = get_time_ms();
+ 
+        if (run_shared_memory_process_mode(config.input_file, config.process_count, &stats) != 0) {
+
+            return 1;
+
+        }
+ 
+        end_time = get_time_ms();
+ 
+        printf("\nRésultat final lu depuis la mémoire partagée:\n");
+
+        stats_print(&stats);
+
+        printf("  Temps d'exécution    : %.3f ms\n", end_time - start_time);
+ 
     } else {
 
         fprintf(stderr, "\nErreur: mode '%s' pas encore implémenté.\n", config.mode);
 
-        fprintf(stderr, "Modes disponibles maintenant: sequential, process\n");
+        fprintf(stderr, "Modes disponibles maintenant: sequential, process, shm\n");
 
         return 1;
 

@@ -20,6 +20,8 @@
 #include "thread_mode.h"
 
 #include "hybrid_mode.h"
+
+#include "exec_mode.h"
  
 int main(int argc, char *argv[]) {
 
@@ -173,11 +175,27 @@ int main(int argc, char *argv[]) {
 
         printf("  Temps d'exécution    : %.3f ms\n", end_time - start_time);
  
+    } else if (strcmp(config.mode, "exec") == 0) {
+
+        printf("\nMode choisi: recouvrement avec solution logicielle existante\n");
+ 
+        start_time = get_time_ms();
+ 
+        if (run_exec_mode(config.input_file) != 0) {
+
+            return 1;
+
+        }
+ 
+        end_time = get_time_ms();
+ 
+        printf("  Temps d'exécution    : %.3f ms\n", end_time - start_time);
+ 
     } else {
 
         fprintf(stderr, "\nErreur: mode '%s' pas encore implémenté.\n", config.mode);
 
-        fprintf(stderr, "Modes disponibles maintenant: sequential, process, shm, mq, thread, hybrid\n");
+        fprintf(stderr, "Modes disponibles maintenant: sequential, process, shm, mq, thread, hybrid, exec\n");
 
         return 1;
 

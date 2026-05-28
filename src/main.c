@@ -14,6 +14,8 @@
 #include "process_mode.h"
 
 #include "shared_memory_mode.h"
+
+#include "message_queue_mode.h"
  
 int main(int argc, char *argv[]) {
 
@@ -107,11 +109,31 @@ int main(int argc, char *argv[]) {
 
         printf("  Temps d'exécution    : %.3f ms\n", end_time - start_time);
  
+    } else if (strcmp(config.mode, "mq") == 0) {
+
+        printf("\nMode choisi: traitement multiprocessus avec message queue\n");
+ 
+        start_time = get_time_ms();
+ 
+        if (run_message_queue_process_mode(config.input_file, config.process_count, &stats) != 0) {
+
+            return 1;
+
+        }
+ 
+        end_time = get_time_ms();
+ 
+        printf("\nRésultat final reçu depuis la message queue:\n");
+
+        stats_print(&stats);
+
+        printf("  Temps d'exécution    : %.3f ms\n", end_time - start_time);
+ 
     } else {
 
         fprintf(stderr, "\nErreur: mode '%s' pas encore implémenté.\n", config.mode);
 
-        fprintf(stderr, "Modes disponibles maintenant: sequential, process, shm\n");
+        fprintf(stderr, "Modes disponibles maintenant: sequential, process, shm, mq\n");
 
         return 1;
 

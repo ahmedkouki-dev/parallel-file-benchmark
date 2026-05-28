@@ -29,7 +29,7 @@ void config_print_usage(const char *program_name) {
 
     printf("  -f   input file path\n");
 
-    printf("  -m   execution mode: sequential, process, shm, thread, hybrid, exec\n");
+    printf("  -m   execution mode: sequential, process, shm, mq, thread, hybrid, exec\n");
 
     printf("  -p   number of processes\n");
 

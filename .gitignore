@@ -37,3 +37,6 @@ data/large_*.txt
 
 *.swp
 
+
+# Project executable
+parallel_benchmark
